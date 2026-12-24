@@ -17,6 +17,7 @@ entender quem faz o quê e como as peças conversam.
 | docs/testes/ | Roteiros e resultados de teste em dev (a criar) |
 | postman/ | Collection e environment de **dev** (a criar) |
 | runbook/ | Sala de crise: sintoma → onde olhar → como resolver (a criar) |
+| [scripts/criar-links.sh](scripts/criar-links.sh) | Recria os links simbólicos dos projetos (não versionados): `scripts/criar-links.sh [pasta_repos_totem] [pasta_oracle_sql]`. Padrões: `~/github-projects/totem` e `~/infra-ops/oracle_sql`. Nunca sobrescreve nada |
 | [scripts/inspecionar-instalador.mjs](scripts/inspecionar-instalador.mjs) | Mostra versão, ambiente e URLs de um instalador do totem: `node scripts/inspecionar-instalador.mjs "<arquivo.exe>"` |
 
 Andamento: ✅ fluxo ambulatorial (regras + diagramas) · ⏳ PA · ⏳ painel administrativo ·
