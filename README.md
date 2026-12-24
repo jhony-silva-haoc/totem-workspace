@@ -160,8 +160,10 @@ Electron para Windows. Link: `~/github-projects/totem/app_totem`. Versão `2.6.1
 ### app_totem-pa
 
 Totem do **Pronto Atendimento** (PA). Projeto mais antigo, separado do app_totem.
-Link: `~/github-projects/totem/app_totem-pa`. Versão `1.15.0`. Branch atual:
-`feat/botao-viajante-internacional`.
+Link: `~/github-projects/totem/app_totem-pa`.
+Versão em **produção: `1.16.0`** (informado pelo usuário em 2026-12-24), gerada da branch
+`feat/aviso-mascara-pele-respiratorio` (commit `cc96f32`, PR aberto). A `main` local está na `1.15.2`
+(`f326269`); o merge do PR não foi conferido no remoto.
 
 | Item | Detalhe |
 |---|---|
@@ -170,6 +172,16 @@ Link: `~/github-projects/totem/app_totem-pa`. Versão `1.15.0`. Branch atual:
 | Telas | Home, Cpf, PersonalData, CreatePatient, Password, Credentials, QueueNumber, QueuePriority |
 | Testes | Mocha (`npm run test:unit`) — só exemplos |
 | Deploy | Sem pipeline no repositório; instalador via `electron:build` |
+
+Comprovado no código (2026-12-22):
+
+- O auto-update (`electron-updater`) só roda no modo dev (`background.ts`, ramo
+  `WEBPACK_DEV_SERVER_URL`); no app instalado a atualização é manual.
+- As URLs e o token (`VUE_APP_*`) ficam fixos no build: trocar de ambiente exige gerar outro instalador.
+- Gerar o build Windows no WSL (`electron:build:wsl-to-windows`) troca o `keytar.node` do
+  `node_modules` pela versão Windows; depois, restaurar com `npx electron-builder install-app-deps`.
+- `Queues.vue` tem `<style>` sem `scoped`: as classes dele valem para o app inteiro.
+- O timer de 7 s da tela da senha (`Password.vue`) não é cancelado ao sair da tela.
 
 ### ms_queue-generate
 
