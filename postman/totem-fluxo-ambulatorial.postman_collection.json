@@ -1,0 +1,762 @@
+{
+  "info": {
+    "name": "Totem — Fluxo ambulatorial (DEV)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Endpoints usados pelo app_totem no fluxo ambulatorial. SOMENTE environment de DEV (base dbprojeto1). Nunca apontar para produção. Fonte: código lido em 2026-12-23 (api_totem master be9641a/97dc8a0, management master 2b3b228). api_totem: o código não tem autenticação (nenhum guard). Management: Bearer token do login Azure AD (copiar `token` do localStorage do app em dev). Regras: docs/regras-de-negocio/01-fluxo-ambulatorial.md."
+  },
+  "item": [
+    {
+      "name": "1. Configuração do totem (management)",
+      "description": "Telas, traits e filas do totem vêm do Mongo via management (regras §1).",
+      "item": [
+        {
+          "name": "GET totem por id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{management_url}}/totem/{{totem_id}}",
+              "host": [
+                "{{management_url}}"
+              ],
+              "path": [
+                "totem",
+                "{{totem_id}}"
+              ]
+            },
+            "description": "Leitura (SELECT/procedure de consulta). Middleware `application`: Bearer de um PersonalAccessToken válido. Retorna telas (ordem), traits e filas do totem.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{management_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET telas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{management_url}}/screen",
+              "host": [
+                "{{management_url}}"
+              ],
+              "path": [
+                "screen"
+              ]
+            },
+            "description": "Leitura (SELECT/procedure de consulta). Middleware `application`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{management_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET features",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{management_url}}/feature",
+              "host": [
+                "{{management_url}}"
+              ],
+              "path": [
+                "feature"
+              ]
+            },
+            "description": "Leitura (SELECT/procedure de consulta). Sem autenticação no código.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{management_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Identificação (Identifier)",
+      "description": "Regras §3.",
+      "item": [
+        {
+          "name": "GET paciente por CPF",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_totem_url}}/paciente/{{cpf}}?totem_id={{totem_id}}&hostname=postman-dev",
+              "host": [
+                "{{api_totem_url}}"
+              ],
+              "path": [
+                "paciente",
+                "{{cpf}}"
+              ],
+              "query": [
+                {
+                  "key": "totem_id",
+                  "value": "{{totem_id}}"
+                },
+                {
+                  "key": "hostname",
+                  "value": "postman-dev"
+                }
+              ]
+            },
+            "description": "Leitura (SELECT/procedure de consulta). Procedure `haoc_obter_dados_pc` + agendamentos de hoje na view `haoc_agendamentos`. Grava log de identificação (tabelas de log)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Dados pessoais e contato (PersonalData / ContactData)",
+      "description": "Regras §5.",
+      "item": [
+        {
+          "name": "GET gêneros",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_totem_url}}/tasy/genero",
+              "host": [
+                "{{api_totem_url}}"
+              ],
+              "path": [
+                "tasy",
+                "genero"
+              ]
+            },
+            "description": "Leitura (SELECT/procedure de consulta). "
+          }
+        },
+        {
+          "name": "GET estado civil",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_totem_url}}/tasy/status-civil",
+              "host": [
+                "{{api_totem_url}}"
+              ],
+              "path": [
+                "tasy",
+                "status-civil"
+              ]
+            },
+            "description": "Leitura (SELECT/procedure de consulta). "
+          }
+        },
+        {
+          "name": "GET nacionalidades",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_totem_url}}/tasy/nacionalidade",
+              "host": [
+                "{{api_totem_url}}"
+              ],
+              "path": [
+                "tasy",
+                "nacionalidade"
+              ]
+            },
+            "description": "Leitura (SELECT/procedure de consulta). "
+          }
+        },
+        {
+          "name": "GET religiões",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_totem_url}}/tasy/religiao",
+              "host": [
+                "{{api_totem_url}}"
+              ],
+              "path": [
+                "tasy",
+                "religiao"
+              ]
+            },
+            "description": "Leitura (SELECT/procedure de consulta). "
+          }
+        },
+        {
+          "name": "GET raça/cor",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_totem_url}}/tasy/raca-cor",
+              "host": [
+                "{{api_totem_url}}"
+              ],
+              "path": [
+                "tasy",
+                "raca-cor"
+              ]
+            },
+            "description": "Leitura (SELECT/procedure de consulta). "
+          }
+        },
+        {
+          "name": "GET UFs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_totem_url}}/tasy/uf",
+              "host": [
+                "{{api_totem_url}}"
+              ],
+              "path": [
+                "tasy",
+                "uf"
+              ]
+            },
+            "description": "Leitura (SELECT/procedure de consulta). "
+          }
+        },
+        {
+          "name": "GET CEP",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_totem_url}}/tasy/cep/{{cep}}",
+              "host": [
+                "{{api_totem_url}}"
+              ],
+              "path": [
+                "tasy",
+                "cep",
+                "{{cep}}"
+              ]
+            },
+            "description": "Leitura (SELECT/procedure de consulta). Consulta de CEP."
+          }
+        },
+        {
+          "name": "PUT atualizar paciente",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_totem_url}}/paciente/{{cd_pessoa_fisica}}",
+              "host": [
+                "{{api_totem_url}}"
+              ],
+              "path": [
+                "paciente",
+                "{{cd_pessoa_fisica}}"
+              ]
+            },
+            "description": "⚠️ ESCREVE NA dbprojeto1. Rodar só seguindo o roteiro em docs/testes/01-fluxo-ambulatorial.md. Atualiza o cadastro (`haoc_atual_dados_ps`) e grava check-in em `haoc_checkin_realizado` com origem TOTEM. Todos os campos são opcionais; mande só o que quer alterar. Dados fictícios.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ds_email\": \"teste.totem@example.com\",\n  \"nr_ddd_celular\": \"11\",\n  \"nr_telefone_celular\": \"900000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Agendamentos e check-in (Schedule)",
+      "description": "Regras §6 e §7.",
+      "item": [
+        {
+          "name": "PUT carteirinha",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_totem_url}}/paciente/{{cd_pessoa_fisica}}/carteirinha",
+              "host": [
+                "{{api_totem_url}}"
+              ],
+              "path": [
+                "paciente",
+                "{{cd_pessoa_fisica}}",
+                "carteirinha"
+              ]
+            },
+            "description": "⚠️ ESCREVE NA dbprojeto1. Rodar só seguindo o roteiro em docs/testes/01-fluxo-ambulatorial.md. `api_jornada_totem.atualizar_carteirinha`. Só se o roteiro pedir.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cd_convenio\": 0,\n  \"cd_categoria\": 0,\n  \"cd_plano\": 0,\n  \"cd_usuario_convenio\": \"0000000000\",\n  \"totem_id\": \"{{totem_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST abrir atendimento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_totem_url}}/paciente/{{cd_pessoa_fisica}}/atendimento",
+              "host": [
+                "{{api_totem_url}}"
+              ],
+              "path": [
+                "paciente",
+                "{{cd_pessoa_fisica}}",
+                "atendimento"
+              ]
+            },
+            "description": "⚠️ ESCREVE NA dbprojeto1. Rodar só seguindo o roteiro em docs/testes/01-fluxo-ambulatorial.md. Executa a cadeia completa (fluxo → autorização TASY → elegibilidade/autorização Beecare/Overmind → atendimento → guia → pulseira). Pode ABRIR ATENDIMENTO e chamar a Beecare/Overmind de dev. Responde 200 mesmo com falha em um passo (ver campos vazios). Só agendamentos de hoje com até 30 min de atraso.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"schedules\": [\n    {{nr_seq_agenda}}\n  ],\n  \"totem_id\": \"{{totem_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Guia (GuideSignature)",
+      "description": "Regras §8. A assinatura em si é um serviço local do totem (localhost:5000), fora desta collection.",
+      "item": [
+        {
+          "name": "GET arquivo da guia",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_totem_url}}/tasy/arquivo/{{pdf_name}}",
+              "host": [
+                "{{api_totem_url}}"
+              ],
+              "path": [
+                "tasy",
+                "arquivo",
+                "{{pdf_name}}"
+              ]
+            },
+            "description": "⚠️ Baixa o PDF da API do TASY, descriptografa com qpdf e COPIA para o compartilhamento do GED. Não rodar sem combinar (risco listado em PENDENCIAS.md)."
+          }
+        },
+        {
+          "name": "POST log de assinatura",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_totem_url}}/paciente/{{cd_pessoa_fisica}}/log-assinatura",
+              "host": [
+                "{{api_totem_url}}"
+              ],
+              "path": [
+                "paciente",
+                "{{cd_pessoa_fisica}}",
+                "log-assinatura"
+              ]
+            },
+            "description": "Grava log `signature` nas tabelas de log. Dados fictícios.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"teste\": \"postman-dev\"\n  },\n  \"error\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Fila e senha (ServiceMenu / QueueSelection)",
+      "description": "Regras §9.",
+      "item": [
+        {
+          "name": "GET feriado hoje",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_totem_url}}/tasy/feriado/now",
+              "host": [
+                "{{api_totem_url}}"
+              ],
+              "path": [
+                "tasy",
+                "feriado",
+                "now"
+              ]
+            },
+            "description": "Leitura (SELECT/procedure de consulta). "
+          }
+        },
+        {
+          "name": "GET filas TASY (management)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{management_url}}/tasy/fila",
+              "host": [
+                "{{management_url}}"
+              ],
+              "path": [
+                "tasy",
+                "fila"
+              ]
+            },
+            "description": "Leitura (SELECT/procedure de consulta). auth:azure.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{management_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST executar query da fila (management)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{management_url}}/tasy/fila/execute-query",
+              "host": [
+                "{{management_url}}"
+              ],
+              "path": [
+                "tasy",
+                "fila",
+                "execute-query"
+              ]
+            },
+            "description": "Leitura (SELECT/procedure de consulta). Executa o SQL `query_search_queue` guardado no Mongo para a fila do totem. auth:azure.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nr_seq_agendamento\": {{nr_seq_agenda}},\n  \"totem_id\": \"{{totem_id}}\",\n  \"queue_id\": \"{{queue_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{management_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST gerar senha",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_totem_url}}/tasy/fila",
+              "host": [
+                "{{api_totem_url}}"
+              ],
+              "path": [
+                "tasy",
+                "fila"
+              ]
+            },
+            "description": "⚠️ ESCREVE NA dbprojeto1. Rodar só seguindo o roteiro em docs/testes/01-fluxo-ambulatorial.md. `api_jornada_totem.gerar_senha_paciente`: GERA SENHA na fila de dev. tipo_senha: regular | priority | late.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nr_seq_fila\": {{nr_seq_fila}},\n  \"cd_estabelecimento\": {{cd_estabelecimento}},\n  \"tipo_senha\": \"regular\",\n  \"cd_pessoa_fisica\": \"{{cd_pessoa_fisica}}\",\n  \"totem_id\": \"{{totem_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Finalização e apoio",
+      "description": "",
+      "item": [
+        {
+          "name": "POST finalizar atendimento (log)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_totem_url}}/paciente/{{cd_pessoa_fisica}}/atendimento/finalizar",
+              "host": [
+                "{{api_totem_url}}"
+              ],
+              "path": [
+                "paciente",
+                "{{cd_pessoa_fisica}}",
+                "atendimento",
+                "finalizar"
+              ]
+            },
+            "description": "Fecha o log da jornada atual do paciente (`finishCurrentAttendance`)."
+          }
+        },
+        {
+          "name": "GET tipos de log",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_totem_url}}/log/type",
+              "host": [
+                "{{api_totem_url}}"
+              ],
+              "path": [
+                "log",
+                "type"
+              ]
+            },
+            "description": "Leitura (SELECT/procedure de consulta). "
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Debug (só com APP_ENV=debug)",
+      "description": "O módulo só existe se a api_totem de dev subir com APP_ENV=debug.",
+      "item": [
+        {
+          "name": "GET debug check",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_totem_url}}/debug/check",
+              "host": [
+                "{{api_totem_url}}"
+              ],
+              "path": [
+                "debug",
+                "check"
+              ]
+            },
+            "description": "Leitura (SELECT/procedure de consulta). "
+          }
+        },
+        {
+          "name": "GET agendamentos de hoje",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_totem_url}}/debug/schedule/today?page=1",
+              "host": [
+                "{{api_totem_url}}"
+              ],
+              "path": [
+                "debug",
+                "schedule",
+                "today"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Leitura (SELECT/procedure de consulta). Lista agendamentos de hoje (paginado). Útil para achar um agendamento de teste."
+          }
+        },
+        {
+          "name": "POST reset do agendamento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_totem_url}}/debug/schedule/{{nr_seq_agenda}}/reset",
+              "host": [
+                "{{api_totem_url}}"
+              ],
+              "path": [
+                "debug",
+                "schedule",
+                "{{nr_seq_agenda}}",
+                "reset"
+              ]
+            },
+            "description": "⛔ DESTRUTIVO na dbprojeto1: apaga check-in, procedimentos e autorização do agendamento e atualiza a agenda. Só com aprovação explícita, para repetir um teste."
+          }
+        }
+      ]
+    }
+  ]
+}

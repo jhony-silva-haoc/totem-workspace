@@ -1,0 +1,19 @@
+# Repositórios (links simbólicos) — versionados nos próprios repos
+/api_totem
+/api_totem-management
+/api_totem-pa
+/app_totem
+/app_totem-pa
+/ms_queue-generate
+/oracle_sql
+
+# Ambiente e segredos
+.env
+.env.*
+!.env.example
+postman/*.local.*
+postman/**/*secret*
+
+# Sistema/editor
+.DS_Store
+.vscode/
